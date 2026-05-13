@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Restaurant Reservations</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main>
+    <h1>Restaurant Reservations</h1>
+    <p>Select a restaurant to reserve a table for your party.</p>
+    <div id="restaurant-list" class="card-list"></div>
+  </main>
+  <script src="data.js"></script>
+  <script>
+    const list = document.getElementById('restaurant-list');
+    restaurants.forEach((restaurant) => {
+      const card = document.createElement('article');
+      card.className = 'card';
+      card.innerHTML = `
+        <h2>${restaurant.name}</h2>
+        <p>${restaurant.description}</p>
+        <a href="restaurant.html?id=${restaurant.id}" class="button">View times</a>
+      `;
+      list.appendChild(card);
+    });
+  </script>
+</body>
+</html>
