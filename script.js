@@ -41,7 +41,32 @@ function populateForm(restaurant) {
   });
 }
 
+function saveReservation(reservation) {
+  localStorage.setItem('currentReservation', JSON.stringify(reservation));
+}
+
+function getSavedReservation() {
+  const data = localStorage.getItem('currentReservation');
+  return data ? JSON.parse(data) : null;
+}
+
+function clearSavedReservation() {
+  localStorage.removeItem('currentReservation');
+}
+
 function showConfirmation(restaurant, partySize, timeSlot, bidAmount) {
+  const reservationId = generateReservationId();
+  const reservation = {
+    restaurantId: restaurant.id,
+    restaurantName: restaurant.name,
+    partySize,
+    timeSlot,
+    bidAmount: Number(bidAmount).toFixed(2),
+    reservationId,
+    savedAt: new Date().toISOString()
+  };
+  saveReservation(reservation);
+
   const confirmation = document.getElementById('confirmation');
   confirmation.classList.remove('hidden');
   confirmation.innerHTML = `
@@ -49,8 +74,9 @@ function showConfirmation(restaurant, partySize, timeSlot, bidAmount) {
     <p>Your reservation at <strong>${restaurant.name}</strong> is confirmed.</p>
     <p><strong>Party size:</strong> ${partySize}</p>
     <p><strong>Time:</strong> ${timeSlot}</p>
-    <p><strong>Bid amount:</strong> $${Number(bidAmount).toFixed(2)}</p>
-    <p><strong>Reservation ID:</strong> ${generateReservationId()}</p>
+    <p><strong>Bid amount:</strong> $${reservation.bidAmount}</p>
+    <p><strong>Reservation ID:</strong> ${reservationId}</p>
+    <p><a href="my-reservations.html" class="button">View My Reservations</a></p>
   `;
 }
 
@@ -81,4 +107,101 @@ function initReservationPage() {
   });
 }
 
-initReservationPage();
+function renderSavedReservation(reservation) {
+  const content = document.getElementById('reservation-content');
+  content.innerHTML = `
+    <div class="card">
+      <h2>${reservation.restaurantName}</h2>
+      <p><strong>Reservation ID:</strong> ${reservation.reservationId}</p>
+      <p><strong>Party size:</strong> ${reservation.partySize}</p>
+      <p><strong>Time:</strong> ${reservation.timeSlot}</p>
+      <p><strong>Bid amount:</strong> $${reservation.bidAmount}</p>
+      <p><strong>Saved:</strong> ${new Date(reservation.savedAt).toLocaleString()}</p>
+      <button id="relist-button" class="button">Relist reservation</button>
+    </div>
+  `;
+
+  document.getElementById('relist-button').addEventListener('click', () => {
+    clearSavedReservation();
+    content.innerHTML = `
+      <div class="card">
+        <h2>Reservation Relisted</h2>
+        <p>Your reservation has been removed from the current list.</p>
+        <p><a href="index.html" class="button">Browse restaurants</a></p>
+      </div>
+    `;
+  });
+}
+
+function getReservationsForRestaurant(restaurantId) {
+  const saved = getSavedReservation();
+  const reservations = sampleReservations.filter((item) => item.restaurantId === restaurantId);
+  if (saved && saved.restaurantId === restaurantId) {
+    reservations.unshift({
+      id: saved.reservationId,
+      restaurantId: saved.restaurantId,
+      timeSlot: saved.timeSlot,
+      partySize: Number(saved.partySize),
+      bidAmount: Number(saved.bidAmount),
+      isCurrent: true
+    });
+  }
+  return reservations;
+}
+
+function renderOwnerView(restaurant) {
+  const content = document.getElementById('owner-content');
+  const reservations = getReservationsForRestaurant(restaurant.id);
+  const reservedTimes = new Set(reservations.map((item) => item.timeSlot));
+  const openSlots = restaurant.times.filter((time) => !reservedTimes.has(time));
+
+  content.innerHTML = `
+    <div class="card">
+      <h2>${restaurant.name}</h2>
+      <p><strong>Minimum deposit:</strong> $${restaurant.deposit.toFixed(2)}</p>
+      <p><strong>Open spots:</strong></p>
+      <ul class="info-list">
+        ${openSlots.length > 0 ? openSlots.map((time) => `<li>${time}</li>`).join('') : '<li>No open spots available</li>'}
+      </ul>
+    </div>
+  `;
+
+  const reservationsHtml = reservations.length > 0
+    ? reservations.map((reservation) => `
+        <article class="card">
+          <h3>${reservation.timeSlot}</h3>
+          <p><strong>Party:</strong> ${reservation.partySize}</p>
+          <p><strong>Bid:</strong> $${reservation.bidAmount.toFixed(2)}</p>
+          <p><strong>ID:</strong> ${reservation.id}</p>
+          ${reservation.isCurrent ? '<p><em>Current saved reservation</em></p>' : ''}
+        </article>
+      `).join('')
+    : '<div class="card"><p>No existing reservations yet.</p></div>';
+
+  content.innerHTML += `
+    <div class="card">
+      <h2>Existing reservations</h2>
+      ${reservationsHtml}
+    </div>
+  `;
+}
+
+function initOwnerPage() {
+  const restaurantId = getQueryParam('id');
+  const restaurant = restaurants.find((item) => item.id === restaurantId);
+  const content = document.getElementById('owner-content');
+  if (!restaurant || !content) {
+    document.body.innerHTML = '<main><h1>Restaurant not found</h1><p>Please go back and select a valid restaurant.</p><a href="index.html">Back to restaurants</a></main>';
+    return;
+  }
+
+  renderOwnerView(restaurant);
+}
+
+if (document.getElementById('restaurant-details')) {
+  initReservationPage();
+} else if (document.getElementById('reservation-content')) {
+  initMyReservationsPage();
+} else if (document.getElementById('owner-content')) {
+  initOwnerPage();
+}

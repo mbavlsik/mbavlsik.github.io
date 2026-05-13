@@ -10,6 +10,7 @@
   <main>
     <h1>Restaurant Reservations</h1>
     <p>Select a restaurant to reserve a table for your party.</p>
+    <p><a href="my-reservations.html" class="button">My reservations</a></p>
     <div id="restaurant-list" class="card-list"></div>
   </main>
   <script src="data.js"></script>
@@ -22,6 +23,7 @@
         <h2>${restaurant.name}</h2>
         <p>${restaurant.description}</p>
         <a href="restaurant.html?id=${restaurant.id}" class="button">View times</a>
+      <a href="restaurant-owner.html?id=${restaurant.id}" class="button button-secondary">Owner view</a>
       `;
       list.appendChild(card);
     });
