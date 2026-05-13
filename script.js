@@ -260,6 +260,7 @@ function getReservationsForRestaurant(restaurantId) {
 function renderOwnerView(restaurant) {
   const content = document.getElementById('owner-content');
   const currentDeposit = getRestaurantDeposit(restaurant.id);
+  restaurant.deposit = currentDeposit;
   const reservations = getReservationsForRestaurant(restaurant.id);
   const reservedSlots = new Set(reservations.map((item) => serializeSlot({ date: item.date, time: item.time })));
   const openSlots = restaurant.slots.filter((slot) => !reservedSlots.has(serializeSlot(slot)));
@@ -270,7 +271,7 @@ function renderOwnerView(restaurant) {
       <h2>${restaurant.name}</h2>
       <p><strong>Minimum per-person bid enforced on reservation submissions.</strong></p>
       <label for="deposit-input">Minimum bid amount</label>
-      <input id="deposit-input" type="number" min="0" step="0.5" value="${currentDeposit.toFixed(2)}">
+      <input id="deposit-input" type="number" min="${currentDeposit.toFixed(2)}" step="0.5" value="${currentDeposit.toFixed(2)}">
       <button id="save-deposit" class="button">Save minimum</button>
       <p class="muted">This value is enforced on the guest reservation page. We recommend setting this to 105% of a given date's average spend per person.</p>
     </div>
