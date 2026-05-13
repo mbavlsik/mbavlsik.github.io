@@ -18,6 +18,7 @@ function renderRestaurantDetails(restaurant) {
     <div class="card">
       <h1>${restaurant.name}</h1>
       <p>${restaurant.description}</p>
+      <p><strong>Minimum deposit:</strong> $${restaurant.deposit.toFixed(2)}</p>
     </div>
   `;
 }
@@ -78,7 +79,9 @@ function saveRestaurantConfig(restaurantId, config) {
 
 function getRestaurantDeposit(restaurant) {
   const config = loadRestaurantConfig(restaurant.id || restaurant);
-  return config && typeof config.deposit === 'number' ? config.deposit : restaurant.deposit;
+  const depositFromConfig = config && config.deposit !== undefined ? Number(config.deposit) : NaN;
+  const depositFromRestaurant = restaurant.deposit !== undefined ? Number(restaurant.deposit) : NaN;
+  return Number.isFinite(depositFromConfig) ? depositFromConfig : (Number.isFinite(depositFromRestaurant) ? depositFromRestaurant : 0);
 }
 
 function showError(message) {
@@ -239,9 +242,14 @@ function renderOwnerView(restaurant) {
 
     <div class="card">
       <h2>Open spots</h2>
-      <ul class="info-list">
-        ${openSlots.length > 0 ? openSlots.map((slot) => `<li>${formatSlotLabel(slot)}</li>`).join('') : '<li>No open spots available</li>'}
-      </ul>
+      <div class="card-list">
+        ${openSlots.length > 0 ? openSlots.map((slot) => `
+          <article class="card slot-card">
+            <h3>${formatSlotLabel(slot)}</h3>
+            <p>Available</p>
+          </article>
+        `).join('') : '<div class="card"><p>No open spots available</p></div>'}
+      </div>
     </div>
   `;
 
