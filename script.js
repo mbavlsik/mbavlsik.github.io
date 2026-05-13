@@ -204,8 +204,8 @@ function renderSavedReservation(reservation) {
       <p><strong>Party size:</strong> ${reservation.partySize}</p>
       <p><strong>Date:</strong> ${reservation.date}</p>
       <p><strong>Time:</strong> ${reservation.time}</p>
-      <p><strong>Per-person deposit:</strong> $${Number(reservation.depositAmount || reservation.bidAmount).toFixed(2)}</p>
-      <p><strong>Total deposit:</strong> $${Number(reservation.totalDeposit || (reservation.bidAmount && reservation.partySize ? reservation.bidAmount * reservation.partySize : 0)).toFixed(2)}</p>
+      <p><strong>Per-person deposit:</strong> $${Number(reservation.depositAmount || reservation.depositAmount).toFixed(2)}</p>
+      <p><strong>Total deposit:</strong> $${Number(reservation.totalDeposit || (reservation.depositAmount && reservation.partySize ? reservation.depositAmount * reservation.partySize : 0)).toFixed(2)}</p>
       <p><strong>Saved:</strong> ${new Date(reservation.savedAt).toLocaleString()}</p>
       <button id="relist-button" class="button">Relist reservation</button>
     </div>
@@ -250,7 +250,7 @@ function getReservationsForRestaurant(restaurantId) {
       date: saved.date,
       time: saved.time,
       partySize: Number(saved.partySize),
-      bidAmount: Number(saved.bidAmount),
+      depositAmount: Number(saved.depositAmount),
       isCurrent: true
     });
   }
@@ -269,42 +269,40 @@ function renderOwnerView(restaurant) {
     <div class="card">
       ${restaurantImageHtml(restaurant)}
       <h2>${restaurant.name}</h2>
-      <p><strong>Minimum per-person bid enforced on reservation submissions.</strong></p>
-      <label for="deposit-input">Minimum bid amount</label>
+      <label for="deposit-input">Minimum deposit amount</label>
       <input id="deposit-input" type="number" min="${currentDeposit.toFixed(2)}" step="0.5" value="${currentDeposit.toFixed(2)}">
       <button id="save-deposit" class="button">Save minimum</button>
       <p class="muted">This value is enforced on the guest reservation page. We recommend setting this to 105% of a given date's average spend per person.</p>
     </div>
 
-    <div class="card">
-      <h2>Open spots</h2>
-      <div class="card-list">
-        ${openSlots.length > 0 ? openSlots.map((slot) => `
-          <article class="card slot-card">
-            <h3>${formatSlotLabel(slot)}</h3>
-            <p>Available</p>
-          </article>
-        `).join('') : '<div class="card"><p>No open spots available</p></div>'}
+    <div class="owner-sections">
+      <div class="card">
+        <h2>Open spots</h2>
+        <div class="card-list">
+          ${openSlots.length > 0 ? openSlots.map((slot) => `
+            <article class="card slot-card">
+              <h3>${formatSlotLabel(slot)}</h3>
+              <p>Available</p>
+            </article>
+          `).join('') : '<div class="card"><p>No open spots available</p></div>'}
+        </div>
       </div>
-    </div>
-  `;
 
-  const reservationsHtml = reservations.length > 0
-    ? reservations.map((reservation) => `
-        <article class="card">
-          <h3>${formatSlotLabel({ date: reservation.date, time: reservation.time })}</h3>
-          <p><strong>Party:</strong> ${reservation.partySize}</p>
-          <p><strong>Bid:</strong> $${reservation.bidAmount.toFixed(2)}</p>
-          <p><strong>ID:</strong> ${reservation.id}</p>
-          ${reservation.isCurrent ? '<p><em>Current saved reservation</em></p>' : ''}
-        </article>
-      `).join('')
-    : '<div class="card"><p>No existing reservations yet.</p></div>';
-
-  content.innerHTML += `
-    <div class="card">
-      <h2>Existing reservations</h2>
-      ${reservationsHtml}
+      <div class="card">
+        <h2>Existing reservations</h2>
+        ${reservations.length > 0
+          ? reservations.map((reservation) => `
+              <article class="card">
+                <h3>${formatSlotLabel({ date: reservation.date, time: reservation.time })}</h3>
+                <p><strong>Party:</strong> ${reservation.partySize}</p>
+                <p><strong>Per-person deposit:</strong> $${(reservation.bidAmount || reservation.depositAmount).toFixed(2)}</p>
+                <p><strong>Total deposit:</strong> $${((reservation.bidAmount || reservation.depositAmount) * reservation.partySize).toFixed(2)}</p>
+                <p><strong>ID:</strong> ${reservation.id}</p>
+                ${reservation.isCurrent ? '<p><em>Current saved reservation</em></p>' : ''}
+              </article>
+            `).join('')
+          : '<div class="card"><p>No existing reservations yet.</p></div>'}
+      </div>
     </div>
   `;
 

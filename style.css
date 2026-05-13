@@ -129,3 +129,13 @@ button.button {
 .confirmation h2 {
   margin-top: 0;
 }
+
+.owner-sections {
+  display: flex;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.owner-sections > .card {
+  flex: 1;
+}

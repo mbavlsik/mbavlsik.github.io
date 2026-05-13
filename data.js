@@ -44,9 +44,9 @@ const restaurants = [
 ];
 
 const sampleReservations = [
-  { id: 'R-101', restaurantId: 'r1', date: '2026-05-15', time: '10:00 AM', partySize: 2, bidAmount: 22.50 },
-  { id: 'R-102', restaurantId: 'r1', date: '2026-05-16', time: '1:00 PM', partySize: 4, bidAmount: 40.00 },
-  { id: 'R-103', restaurantId: 'r2', date: '2026-05-16', time: '6:00 PM', partySize: 3, bidAmount: 35.00 },
-  { id: 'R-104', restaurantId: 'r2', date: '2026-05-17', time: '8:00 PM', partySize: 2, bidAmount: 30.00 },
-  { id: 'R-105', restaurantId: 'r3', date: '2026-05-16', time: '3:30 PM', partySize: 5, bidAmount: 45.00 }
+  { id: 'R-101', restaurantId: 'r1', date: '2026-05-15', time: '10:00 AM', partySize: 2, depositAmount: 22.50 },
+  { id: 'R-102', restaurantId: 'r1', date: '2026-05-16', time: '1:00 PM', partySize: 4, depositAmount: 40.00 },
+  { id: 'R-103', restaurantId: 'r2', date: '2026-05-16', time: '6:00 PM', partySize: 3, depositAmount: 35.00 },
+  { id: 'R-104', restaurantId: 'r2', date: '2026-05-17', time: '8:00 PM', partySize: 2, depositAmount: 30.00 },
+  { id: 'R-105', restaurantId: 'r3', date: '2026-05-16', time: '3:30 PM', partySize: 5, depositAmount: 45.00 }
 ];
