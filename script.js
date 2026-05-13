@@ -22,6 +22,19 @@ function renderRestaurantDetails(restaurant) {
   `;
 }
 
+function formatSlotLabel(slot) {
+  return `${slot.date} at ${slot.time}`;
+}
+
+function serializeSlot(slot) {
+  return `${slot.date}|${slot.time}`;
+}
+
+function parseSlotValue(value) {
+  const [date, time] = value.split('|');
+  return { date, time };
+}
+
 function populateForm(restaurant) {
   const partySize = document.getElementById('party-size');
   const timeSlot = document.getElementById('time-slot');
@@ -33,10 +46,10 @@ function populateForm(restaurant) {
     partySize.appendChild(option);
   }
 
-  restaurant.times.forEach((time) => {
+  restaurant.slots.forEach((slot) => {
     const option = document.createElement('option');
-    option.value = time;
-    option.textContent = time;
+    option.value = serializeSlot(slot);
+    option.textContent = formatSlotLabel(slot);
     timeSlot.appendChild(option);
   });
 }
@@ -54,13 +67,40 @@ function clearSavedReservation() {
   localStorage.removeItem('currentReservation');
 }
 
-function showConfirmation(restaurant, partySize, timeSlot, bidAmount) {
+function loadRestaurantConfig(restaurantId) {
+  const data = localStorage.getItem(`restaurant-config-${restaurantId}`);
+  return data ? JSON.parse(data) : null;
+}
+
+function saveRestaurantConfig(restaurantId, config) {
+  localStorage.setItem(`restaurant-config-${restaurantId}`, JSON.stringify(config));
+}
+
+function getRestaurantDeposit(restaurant) {
+  const config = loadRestaurantConfig(restaurant.id || restaurant);
+  return config && typeof config.deposit === 'number' ? config.deposit : restaurant.deposit;
+}
+
+function showError(message) {
+  const confirmation = document.getElementById('confirmation');
+  confirmation.classList.remove('hidden');
+  confirmation.innerHTML = `
+    <div class="card error-card">
+      <h2>Submission error</h2>
+      <p>${message}</p>
+    </div>
+  `;
+}
+
+function showConfirmation(restaurant, partySize, slotValue, bidAmount) {
+  const slot = parseSlotValue(slotValue);
   const reservationId = generateReservationId();
   const reservation = {
     restaurantId: restaurant.id,
     restaurantName: restaurant.name,
     partySize,
-    timeSlot,
+    date: slot.date,
+    time: slot.time,
     bidAmount: Number(bidAmount).toFixed(2),
     reservationId,
     savedAt: new Date().toISOString()
@@ -73,7 +113,8 @@ function showConfirmation(restaurant, partySize, timeSlot, bidAmount) {
     <h2>Reservation Confirmed</h2>
     <p>Your reservation at <strong>${restaurant.name}</strong> is confirmed.</p>
     <p><strong>Party size:</strong> ${partySize}</p>
-    <p><strong>Time:</strong> ${timeSlot}</p>
+    <p><strong>Date:</strong> ${reservation.date}</p>
+    <p><strong>Time:</strong> ${reservation.time}</p>
     <p><strong>Bid amount:</strong> $${reservation.bidAmount}</p>
     <p><strong>Reservation ID:</strong> ${reservationId}</p>
     <p><a href="my-reservations.html" class="button">View My Reservations</a></p>
@@ -88,7 +129,12 @@ function initReservationPage() {
     return;
   }
 
+  restaurant.deposit = getRestaurantDeposit(restaurant);
   renderRestaurantDetails(restaurant);
+  const minDepositDisplay = document.getElementById('min-deposit');
+  if (minDepositDisplay) {
+    minDepositDisplay.textContent = restaurant.deposit.toFixed(2);
+  }
   populateForm(restaurant);
 
   const form = document.getElementById('reservation-form');
@@ -96,9 +142,15 @@ function initReservationPage() {
     event.preventDefault();
     const partySize = document.getElementById('party-size').value;
     const timeSlot = document.getElementById('time-slot').value;
-    const bidAmount = document.getElementById('bid-amount').value;
+    const bidAmount = document.getElementById('deposit-amount').value;
 
     if (!partySize || !timeSlot || !bidAmount) {
+      return;
+    }
+
+    const slot = parseSlotValue(timeSlot);
+    if (Number(bidAmount) < restaurant.deposit) {
+      showError(`Bid amount must be at least $${restaurant.deposit.toFixed(2)}.`);
       return;
     }
 
@@ -114,7 +166,8 @@ function renderSavedReservation(reservation) {
       <h2>${reservation.restaurantName}</h2>
       <p><strong>Reservation ID:</strong> ${reservation.reservationId}</p>
       <p><strong>Party size:</strong> ${reservation.partySize}</p>
-      <p><strong>Time:</strong> ${reservation.timeSlot}</p>
+      <p><strong>Date:</strong> ${reservation.date}</p>
+      <p><strong>Time:</strong> ${reservation.time}</p>
       <p><strong>Bid amount:</strong> $${reservation.bidAmount}</p>
       <p><strong>Saved:</strong> ${new Date(reservation.savedAt).toLocaleString()}</p>
       <button id="relist-button" class="button">Relist reservation</button>
@@ -157,7 +210,8 @@ function getReservationsForRestaurant(restaurantId) {
     reservations.unshift({
       id: saved.reservationId,
       restaurantId: saved.restaurantId,
-      timeSlot: saved.timeSlot,
+      date: saved.date,
+      time: saved.time,
       partySize: Number(saved.partySize),
       bidAmount: Number(saved.bidAmount),
       isCurrent: true
@@ -168,17 +222,25 @@ function getReservationsForRestaurant(restaurantId) {
 
 function renderOwnerView(restaurant) {
   const content = document.getElementById('owner-content');
+  const currentDeposit = getRestaurantDeposit(restaurant.id);
   const reservations = getReservationsForRestaurant(restaurant.id);
-  const reservedTimes = new Set(reservations.map((item) => item.timeSlot));
-  const openSlots = restaurant.times.filter((time) => !reservedTimes.has(time));
+  const reservedSlots = new Set(reservations.map((item) => serializeSlot({ date: item.date, time: item.time })));
+  const openSlots = restaurant.slots.filter((slot) => !reservedSlots.has(serializeSlot(slot)));
 
   content.innerHTML = `
     <div class="card">
       <h2>${restaurant.name}</h2>
-      <p><strong>Minimum deposit:</strong> $${restaurant.deposit.toFixed(2)}</p>
-      <p><strong>Open spots:</strong></p>
+      <p><strong>Minimum bid enforced on reservation submissions:</strong></p>
+      <label for="deposit-input">Minimum bid amount</label>
+      <input id="deposit-input" type="number" min="0" step="0.5" value="${currentDeposit.toFixed(2)}">
+      <button id="save-deposit" class="button">Save minimum</button>
+      <p class="muted">This value is enforced on the guest reservation page.</p>
+    </div>
+
+    <div class="card">
+      <h2>Open spots</h2>
       <ul class="info-list">
-        ${openSlots.length > 0 ? openSlots.map((time) => `<li>${time}</li>`).join('') : '<li>No open spots available</li>'}
+        ${openSlots.length > 0 ? openSlots.map((slot) => `<li>${formatSlotLabel(slot)}</li>`).join('') : '<li>No open spots available</li>'}
       </ul>
     </div>
   `;
@@ -186,7 +248,7 @@ function renderOwnerView(restaurant) {
   const reservationsHtml = reservations.length > 0
     ? reservations.map((reservation) => `
         <article class="card">
-          <h3>${reservation.timeSlot}</h3>
+          <h3>${formatSlotLabel({ date: reservation.date, time: reservation.time })}</h3>
           <p><strong>Party:</strong> ${reservation.partySize}</p>
           <p><strong>Bid:</strong> $${reservation.bidAmount.toFixed(2)}</p>
           <p><strong>ID:</strong> ${reservation.id}</p>
@@ -201,6 +263,15 @@ function renderOwnerView(restaurant) {
       ${reservationsHtml}
     </div>
   `;
+
+  document.getElementById('save-deposit').addEventListener('click', () => {
+    const newDeposit = Number(document.getElementById('deposit-input').value);
+    if (Number.isNaN(newDeposit) || newDeposit < 0) {
+      return;
+    }
+    saveRestaurantConfig(restaurant.id, { deposit: newDeposit });
+    renderOwnerView(restaurant);
+  });
 }
 
 function initOwnerPage() {
