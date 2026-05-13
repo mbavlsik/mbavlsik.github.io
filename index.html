@@ -20,10 +20,11 @@
       const card = document.createElement('article');
       card.className = 'card';
       card.innerHTML = `
+        ${restaurant.image ? `<div class="card-image"><img src="${restaurant.image}" alt="${restaurant.name}" class="restaurant-image"></div>` : ''}
         <h2>${restaurant.name}</h2>
         <p>${restaurant.description}</p>
         <a href="restaurant.html?id=${restaurant.id}" class="button">View times</a>
-      <a href="restaurant-owner.html?id=${restaurant.id}" class="button button-secondary">Owner view</a>
+        <a href="restaurant-owner.html?id=${restaurant.id}" class="button button-secondary">Owner view</a>
       `;
       list.appendChild(card);
     });

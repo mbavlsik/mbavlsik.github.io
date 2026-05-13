@@ -16,6 +16,7 @@ function renderRestaurantDetails(restaurant) {
   const details = document.getElementById('restaurant-details');
   details.innerHTML = `
     <div class="card">
+      ${restaurantImageHtml(restaurant)}
       <h1>${restaurant.name}</h1>
       <p>${restaurant.description}</p>
       <p><strong>Minimum deposit:</strong> $${restaurant.deposit.toFixed(2)}</p>
@@ -25,6 +26,12 @@ function renderRestaurantDetails(restaurant) {
 
 function formatSlotLabel(slot) {
   return `${slot.date} at ${slot.time}`;
+}
+
+function restaurantImageHtml(restaurant) {
+  return restaurant && restaurant.image
+    ? `<div class="card-image"><img src="${restaurant.image}" alt="${restaurant.name}" class="restaurant-image"></div>`
+    : '';
 }
 
 function serializeSlot(slot) {
@@ -112,6 +119,7 @@ function showConfirmation(restaurant, partySize, slotValue, depositAmount, total
   const reservation = {
     restaurantId: restaurant.id,
     restaurantName: restaurant.name,
+    restaurantImage: restaurant.image,
     partySize,
     date: slot.date,
     time: slot.time,
@@ -190,6 +198,7 @@ function renderSavedReservation(reservation) {
   const content = document.getElementById('reservation-content');
   content.innerHTML = `
     <div class="card">
+      ${reservation.restaurantImage ? `<div class="card-image"><img src="${reservation.restaurantImage}" alt="${reservation.restaurantName}" class="restaurant-image"></div>` : ''}
       <h2>${reservation.restaurantName}</h2>
       <p><strong>Reservation ID:</strong> ${reservation.reservationId}</p>
       <p><strong>Party size:</strong> ${reservation.partySize}</p>
@@ -257,8 +266,10 @@ function renderOwnerView(restaurant) {
 
   content.innerHTML = `
     <div class="card">
+      ${restaurantImageHtml(restaurant)}
       <h2>${restaurant.name}</h2>
       <p><strong>Minimum per-person bid enforced on reservation submissions.</strong></p>
+      <label for="deposit-input">Minimum bid amount</label>
       <input id="deposit-input" type="number" min="0" step="0.5" value="${currentDeposit.toFixed(2)}">
       <button id="save-deposit" class="button">Save minimum</button>
       <p class="muted">This value is enforced on the guest reservation page. We recommend setting this to 105% of a given date's average spend per person.</p>

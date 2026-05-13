@@ -28,10 +28,23 @@ h1, h2 {
   gap: 1rem;
 }
 
-.slot-card {
+..slot-card {
   padding: 0.75rem;
   background: #f9f9f9;
   border: 1px solid #e3e3e3;
+}
+
+.card-image {
+  overflow: hidden;
+  border-radius: 8px 8px 0 0;
+  margin: -1rem -1rem 1rem;
+}
+
+.restaurant-image {
+  width: 100%;
+  display: block;
+  object-fit: cover;
+  max-height: 180px;
 }
 
 .card h2 {

@@ -4,6 +4,7 @@ const restaurants = [
     name: 'Sunrise Bistro',
     description: 'A bright, cozy spot for brunch and dinner with local ingredients.',
     deposit: 20,
+    image: 'images/sunrise_bistro.png',
     slots: [
       { date: '2026-05-15', time: '10:00 AM' },
       { date: '2026-05-15', time: '11:30 AM' },
@@ -17,6 +18,7 @@ const restaurants = [
     name: 'Harbor Grill',
     description: 'Seafood favorites with harbor views and a relaxed atmosphere.',
     deposit: 15,
+    image: 'images/harbor_grill.png',
     slots: [
       { date: '2026-05-15', time: '12:00 PM' },
       { date: '2026-05-15', time: '2:00 PM' },
@@ -30,6 +32,7 @@ const restaurants = [
     name: 'Mountain Table',
     description: 'Rustic comfort food in a warm dining room with mountain-inspired flavors.',
     deposit: 18,
+    image: 'images/mountain_table.png',
     slots: [
       { date: '2026-05-15', time: '11:00 AM' },
       { date: '2026-05-15', time: '1:30 PM' },

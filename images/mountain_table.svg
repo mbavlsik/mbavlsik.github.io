@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180" preserveAspectRatio="xMidYMid meet">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#7dc1ff"/>
+      <stop offset="100%" stop-color="#d8f1ff"/>
+    </linearGradient>
+    <linearGradient id="ground" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#5b8a5e"/>
+      <stop offset="100%" stop-color="#35623c"/>
+    </linearGradient>
+  </defs>
+  <rect width="320" height="180" fill="url(#sky)"/>
+  <path d="M0 140 L80 70 L140 120 L200 60 L260 120 L320 40 L320 180 L0 180 Z" fill="#4d7b47"/>
+  <path d="M40 180 L80 120 L120 170 L40 180 Z" fill="#2f4f2c"/>
+  <path d="M160 180 L200 120 L240 180 L160 180 Z" fill="#2f4f2c"/>
+  <circle cx="250" cy="40" r="24" fill="#ffdd57"/>
+  <text x="160" y="110" font-family="Arial, sans-serif" font-size="22" fill="#ffffff" text-anchor="middle">Mountain</text>
+</svg>
