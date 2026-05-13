@@ -5,10 +5,10 @@
     "version": "0.2.0",
     "configurations": [
         {
+            "name": "Launch Edge at index.html",
             "type": "msedge",
             "request": "launch",
-            "name": "Open index.html",
-            "file": "c:\\Development\\Repositories\\restaurantRezPoC\\index.html"
+            "file": "${workspaceFolder}/index.html"
         }
     ]
-}
+ }

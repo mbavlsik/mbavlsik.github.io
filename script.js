@@ -133,6 +133,23 @@ function renderSavedReservation(reservation) {
   });
 }
 
+function initMyReservationsPage() {
+  const reservation = getSavedReservation();
+  const content = document.getElementById('reservation-content');
+  if (!reservation) {
+    content.innerHTML = `
+      <div class="card">
+        <h2>No current reservation</h2>
+        <p>You do not have a saved reservation right now.</p>
+        <p><a href="index.html" class="button">Browse restaurants</a></p>
+      </div>
+    `;
+    return;
+  }
+
+  renderSavedReservation(reservation);
+}
+
 function getReservationsForRestaurant(restaurantId) {
   const saved = getSavedReservation();
   const reservations = sampleReservations.filter((item) => item.restaurantId === restaurantId);

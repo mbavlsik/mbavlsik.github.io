@@ -84,6 +84,16 @@ button.button {
   margin-top: 1rem;
 }
 
+.error-card {
+  border-color: #d9534f;
+  color: #8a1f2b;
+}
+
+.muted {
+  color: #666;
+  font-size: 0.95rem;
+}
+
 .hidden {
   display: none;
 }
