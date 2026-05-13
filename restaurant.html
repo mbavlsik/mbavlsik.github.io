@@ -23,8 +23,9 @@
       </select>
 
       <label for="deposit-amount">Your deposit amount</label>
-      <p class="muted">The minimum deposit amount is $<span id="min-deposit"></span>. This deposit goes towards the overall bill. No-shows forfeit 50% of their deposit.</p>
+      <p class="muted">The minimum per-person deposit amount is $<span id="min-deposit"></span>. This deposit goes towards the overall bill. No-shows forfeit 50% of their total deposit.</p>
       <input id="deposit-amount" type="number" min="1" step="1" placeholder="Enter amount" required>
+      <p class="total-label">Total deposit: <strong id="total-deposit">$0.00</strong></p>
 
       <button type="submit" class="button">Submit reservation</button>
     </form>

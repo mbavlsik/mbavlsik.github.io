@@ -55,6 +55,17 @@ function populateForm(restaurant) {
   });
 }
 
+function updateTotalDeposit() {
+  const partySize = Number(document.getElementById('party-size').value) || 0;
+  const depositAmount = Number(document.getElementById('deposit-amount').value) || 0;
+  const total = partySize * depositAmount;
+  const totalDisplay = document.getElementById('total-deposit');
+  if (totalDisplay) {
+    totalDisplay.textContent = `$${total.toFixed(2)}`;
+  }
+  return total;
+}
+
 function saveReservation(reservation) {
   localStorage.setItem('currentReservation', JSON.stringify(reservation));
 }
@@ -95,7 +106,7 @@ function showError(message) {
   `;
 }
 
-function showConfirmation(restaurant, partySize, slotValue, bidAmount) {
+function showConfirmation(restaurant, partySize, slotValue, depositAmount, totalDeposit) {
   const slot = parseSlotValue(slotValue);
   const reservationId = generateReservationId();
   const reservation = {
@@ -104,7 +115,8 @@ function showConfirmation(restaurant, partySize, slotValue, bidAmount) {
     partySize,
     date: slot.date,
     time: slot.time,
-    bidAmount: Number(bidAmount).toFixed(2),
+    depositAmount: Number(depositAmount).toFixed(2),
+    totalDeposit: Number(totalDeposit).toFixed(2),
     reservationId,
     savedAt: new Date().toISOString()
   };
@@ -118,7 +130,8 @@ function showConfirmation(restaurant, partySize, slotValue, bidAmount) {
     <p><strong>Party size:</strong> ${partySize}</p>
     <p><strong>Date:</strong> ${reservation.date}</p>
     <p><strong>Time:</strong> ${reservation.time}</p>
-    <p><strong>Bid amount:</strong> $${reservation.bidAmount}</p>
+    <p><strong>Per-person deposit:</strong> $${reservation.depositAmount}</p>
+    <p><strong>Total deposit:</strong> $${reservation.totalDeposit}</p>
     <p><strong>Reservation ID:</strong> ${reservationId}</p>
     <p><a href="my-reservations.html" class="button">View My Reservations</a></p>
   `;
@@ -140,25 +153,36 @@ function initReservationPage() {
   }
   populateForm(restaurant);
 
+  const partySizeSelect = document.getElementById('party-size');
+  const depositInput = document.getElementById('deposit-amount');
+  if (partySizeSelect) {
+    partySizeSelect.addEventListener('change', updateTotalDeposit);
+  }
+  if (depositInput) {
+    depositInput.addEventListener('input', updateTotalDeposit);
+  }
+  updateTotalDeposit();
+
   const form = document.getElementById('reservation-form');
   form.addEventListener('submit', (event) => {
     event.preventDefault();
-    const partySize = document.getElementById('party-size').value;
+    const partySize = Number(document.getElementById('party-size').value);
     const timeSlot = document.getElementById('time-slot').value;
-    const bidAmount = document.getElementById('deposit-amount').value;
+    const depositAmount = Number(document.getElementById('deposit-amount').value);
 
-    if (!partySize || !timeSlot || !bidAmount) {
+    if (!partySize || !timeSlot || !depositAmount) {
       return;
     }
 
-    const slot = parseSlotValue(timeSlot);
-    if (Number(bidAmount) < restaurant.deposit) {
-      showError(`Bid amount must be at least $${restaurant.deposit.toFixed(2)}.`);
+    if (depositAmount < restaurant.deposit) {
+      showError(`Deposit amount must be at least $${restaurant.deposit.toFixed(2)} per person.`);
       return;
     }
 
-    showConfirmation(restaurant, partySize, timeSlot, bidAmount);
+    const totalDeposit = partySize * depositAmount;
+    showConfirmation(restaurant, partySize, timeSlot, depositAmount, totalDeposit);
     form.reset();
+    updateTotalDeposit();
   });
 }
 
@@ -171,7 +195,8 @@ function renderSavedReservation(reservation) {
       <p><strong>Party size:</strong> ${reservation.partySize}</p>
       <p><strong>Date:</strong> ${reservation.date}</p>
       <p><strong>Time:</strong> ${reservation.time}</p>
-      <p><strong>Bid amount:</strong> $${reservation.bidAmount}</p>
+      <p><strong>Per-person deposit:</strong> $${Number(reservation.depositAmount || reservation.bidAmount).toFixed(2)}</p>
+      <p><strong>Total deposit:</strong> $${Number(reservation.totalDeposit || (reservation.bidAmount && reservation.partySize ? reservation.bidAmount * reservation.partySize : 0)).toFixed(2)}</p>
       <p><strong>Saved:</strong> ${new Date(reservation.savedAt).toLocaleString()}</p>
       <button id="relist-button" class="button">Relist reservation</button>
     </div>
@@ -233,11 +258,10 @@ function renderOwnerView(restaurant) {
   content.innerHTML = `
     <div class="card">
       <h2>${restaurant.name}</h2>
-      <p><strong>Minimum bid enforced on reservation submissions:</strong></p>
-      <label for="deposit-input">Minimum bid amount</label>
+      <p><strong>Minimum per-person bid enforced on reservation submissions.</strong></p>
       <input id="deposit-input" type="number" min="0" step="0.5" value="${currentDeposit.toFixed(2)}">
       <button id="save-deposit" class="button">Save minimum</button>
-      <p class="muted">This value is enforced on the guest reservation page.</p>
+      <p class="muted">This value is enforced on the guest reservation page. We recommend setting this to 105% of a given date's average spend per person.</p>
     </div>
 
     <div class="card">
